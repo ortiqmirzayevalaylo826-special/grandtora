@@ -32,12 +32,12 @@ function DetailModal({ id, onClose, onDone }: { id: string; onClose: () => void;
   const kb = (n: number) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
   return (
     <Modal open onClose={onClose} title={data ? data.title : '…'}
-      footer={data && <>
-        <button className="btn btn-ghost" disabled={busy} onClick={() => act('IN_REVIEW')}>{L("Ko'rib chiqish", 'Взять в работу', 'Start review')}</button>
-        <button className="btn btn-ghost" disabled={busy} onClick={() => act('NEEDS_INFO')}>{L("Ma'lumot so'rash", 'Запросить информацию', 'Request info')}</button>
-        <button className="btn bg-red-600 text-white hover:bg-red-700" disabled={busy} onClick={() => act('REJECTED')}>{L('Rad etish', 'Отклонить', 'Reject')}</button>
-        <button className="btn btn-primary" disabled={busy} onClick={() => act('APPROVED')}>{L('Qabul qilish', 'Одобрить', 'Approve')}</button>
-      </>}>
+      footer={data && <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+        <button className="btn btn-primary col-span-2 sm:order-last" disabled={busy} onClick={() => act('APPROVED')}>{L('Qabul qilish', 'Одобрить', 'Approve')}</button>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => act('IN_REVIEW')}>{L("Ko'rib chiqish", 'В работу', 'Start review')}</button>
+        <button className="btn btn-ghost" disabled={busy} onClick={() => act('NEEDS_INFO')}>{L("Ma'lumot so'rash", 'Запросить', 'Request info')}</button>
+        <button className="btn btn-ghost col-span-2 !text-red-700 hover:!bg-red-50 sm:col-span-1" disabled={busy} onClick={() => act('REJECTED')}>{L('Rad etish', 'Отклонить', 'Reject')}</button>
+      </div>}>
       {error && <p className="text-sm text-red-700">{error}</p>}
       {!data && !error && <p className="text-sm text-muted">…</p>}
       {data && (

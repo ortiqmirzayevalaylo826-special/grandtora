@@ -31,9 +31,21 @@ export async function demoUsers(db: PrismaClient) {
   await mk('demo.blocked@grantora.demo', 'STUDENT', 'Bloklangan', 'Foydalanuvchi', true);
 
   await db.profile.upsert({
-    where: { userId: s1.id }, update: {},
+    where: { userId: s1.id },
+    // update ham to'ldiriladi: profil avval bo'sh yaratilgan bo'lishi mumkin (ariza topshirish profil to'liq bo'lishini talab qiladi)
+    update: { country: 'UZ', university: 'Toshkent axborot texnologiyalari universiteti', faculty: 'Dasturiy injiniring', major: 'Software Engineering', level: 'BACHELOR', gpa: 3.6, ielts: 6.5, birthYear: 2004, languages: ['uz', 'ru', 'en'], interests: "Sun'iy intellekt, ma'lumotlar tahlili", achievements: 'Respublika olimpiadasi finalisti' },
     create: { userId: s1.id, country: 'UZ', university: 'Toshkent axborot texnologiyalari universiteti', faculty: 'Dasturiy injiniring', major: 'Software Engineering', level: 'BACHELOR', gpa: 3.6, ielts: 6.5, birthYear: 2004, languages: ['uz', 'ru', 'en'], interests: "Sun'iy intellekt, ma'lumotlar tahlili", achievements: 'Respublika olimpiadasi finalisti' },
   });
+
+  // Madinaning hujjatlari: demo vaqtida "Ariza topshirish" ishlashi uchun (Supabase bo'lmasa bazada saqlanadi)
+  if (!process.env.SUPABASE_URL && (await db.document.count({ where: { userId: s1.id } })) === 0) {
+    for (const [name, key] of [['CV.pdf', 'cv'], ['Transkript.pdf', 'transcript'], ['Motivatsion-xat.pdf', 'letter']]) {
+      const storageKey = `demo/${s1.id}/${key}.pdf`;
+      const data = Buffer.from(`%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 300 120]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n4 0 obj<</Length 60>>stream\nBT /F1 14 Tf 20 60 Td (Madina Karimova ${name} - DEMO) Tj ET\nendstream endobj\n5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R/Size 6>>\n%%EOF\n`, 'latin1');
+      await db.fileBlob.upsert({ where: { key: storageKey }, update: {}, create: { key: storageKey, mime: 'application/pdf', data } });
+      await db.document.create({ data: { userId: s1.id, name, mime: 'application/pdf', sizeBytes: data.length, storageKey } });
+    }
+  }
 
   const grants = await db.scholarship.findMany({ where: { slug: { in: ['daad-scholarships', 'chevening', 'fulbright-foreign-student', 'turkiye-burslari'] } } });
   const by = (slug: string) => grants.find((g) => g.slug === slug);

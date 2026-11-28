@@ -22,12 +22,12 @@ export default function SettingsHub({ sections, head }: { sections: HubSection[]
               <li key={s.id}>
                 <button type="button" onClick={() => setSel(s.id)} aria-current={on ? 'true' : undefined}
                   className={`flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-canvas ${on ? 'lg:bg-accent' : ''}`}>
-                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${on ? 'bg-primary text-white' : 'bg-accent text-primary'}`}><Icon name={s.icon} /></span>
+                  <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent text-primary ${on ? 'lg:!bg-primary lg:!text-white' : ''}`}><Icon name={s.icon} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold text-navy">{s.title}</span>
                     {s.sub && <span className="block truncate text-xs text-muted">{s.sub}</span>}
                   </span>
-                  <Icon name="chevron" className="h-4 w-4 text-muted" />
+                  <Icon name="chevron" className="h-4 w-4 -rotate-90 text-muted" />
                 </button>
               </li>
             );
@@ -36,7 +36,7 @@ export default function SettingsHub({ sections, head }: { sections: HubSection[]
       </nav>
       <section className={`${sel ? '' : 'hidden lg:block'} min-w-0 space-y-5`} aria-label={cur.title}>
         <button type="button" onClick={() => setSel(null)} className="inline-flex items-center gap-1 text-sm font-semibold text-primary lg:hidden">
-          <Icon name="chevron" className="h-4 w-4 rotate-180" /> {cur.title}
+          <Icon name="chevron" className="h-4 w-4 rotate-90" /> {cur.title}
         </button>
         <h2 className="hidden text-xl font-bold text-navy lg:block">{cur.title}</h2>
         {cur.body}
