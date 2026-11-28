@@ -82,7 +82,7 @@ export default function AdminUsers() {
         const pick = (role: string, status: string, joined: string) => { tb.setFilter('role', role); tb.setFilter('status', status); tb.setFilter('joined', joined); };
         const isAll = !f.role && !f.status && !f.joined;
         return (
-          <div className="-mx-3 mb-4 flex snap-x gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible xl:grid-cols-6 [&>*]:min-w-[168px] [&>*]:shrink-0 [&>*]:snap-start md:[&>*]:min-w-0">
+          <div className="-mx-3 mb-4 flex snap-x gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0 md:grid md:grid-cols-3 md:overflow-visible xl:grid-cols-6 [&>*]:w-[172px] [&>*]:shrink-0 [&>*]:snap-start md:[&>*]:w-auto">
             <StatCard icon="users" label={L('Hammasi', 'Все', 'All')} value={c.all} active={isAll} onClick={() => pick('', '', '')} />
             <StatCard icon="user" label={L('Talabalar', 'Студенты', 'Students')} value={c.students} tone="bg-sky-50 text-sky-700" active={f.role === 'STUDENT' && !f.status && !f.joined} onClick={() => pick('STUDENT', '', '')} />
             <StatCard icon="shield" label="Admin" value={c.admins} tone="bg-violet-50 text-violet-700" active={f.role === 'ADMIN' && !f.status && !f.joined} onClick={() => pick('ADMIN', '', '')} />

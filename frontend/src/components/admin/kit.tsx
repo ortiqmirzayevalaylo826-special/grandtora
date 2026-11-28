@@ -306,7 +306,7 @@ export function StatCard({ icon, label, value, tone = 'text-primary bg-accent', 
     </>
   );
   if (href) return <Link href={href} className={cls}>{body}</Link>;
-  if (onClick) return <button type="button" onClick={onClick} aria-pressed={!!active} className={cls + ' w-full'}>{body}</button>;
+  if (onClick) return <button type="button" onClick={onClick} aria-pressed={!!active} className={cls}>{body}</button>;
   return <div className={cls}>{body}</div>;
 }
 
