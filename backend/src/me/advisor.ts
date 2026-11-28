@@ -51,7 +51,7 @@ export function buildAdvice(c: AdviceCtx, topic: Topic, L: Loc, r: () => number 
   const act = c.apps.filter((a) => ['INTERESTED', 'PREPARING'].includes(a.status));
   const open = c.apps.filter((a) => !['ACCEPTED', 'REJECTED'].includes(a.status) && a.review == null);
   const done = new Set(c.apps.filter((a) => a.review != null || ['SUBMITTED', 'ACCEPTED', 'REJECTED'].includes(a.status)).map((a) => a.slug));
-  const urgent = [...open, ...c.saved.filter((s) => !done.has(s.slug))].filter((x) => x.days != null && x.days >= 0).sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
+  const urgentAll = [...open, ...c.saved.filter((s) => !done.has(s.slug))].filter((x) => x.days != null && x.days >= 0).sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
   const pct = c.total ? Math.round((c.filled / c.total) * 100) : 0;
 
   const profileTips = (): Block[] => {
@@ -76,8 +76,9 @@ export function buildAdvice(c: AdviceCtx, topic: Topic, L: Loc, r: () => number 
     return out;
   };
 
-  const deadlineTips = (): Block[] => {
+  const deadlineTips = (skip?: string): Block[] => {
     const out: Block[] = [];
+    const urgent = urgentAll.filter((x) => x.slug !== skip);
     if (!urgent.length) {
       const o: T[] = [
         { uz: "Hozircha kuzatuvda yaqin muddatli grant yo'q. Grantlarni saqlang, eslatmalar o'zi keladi.", ru: 'Сейчас нет отслеживаемых грантов с близким сроком. Сохраняйте гранты, напоминания придут сами.', en: 'No tracked grants with near deadlines. Save some grants and reminders will follow automatically.' },
@@ -161,8 +162,10 @@ export function buildAdvice(c: AdviceCtx, topic: Topic, L: Loc, r: () => number 
     const steps: Block[] = [];
     if (c.missing.length) steps.push(profileTips()[0]);
     if (c.docs === 0) steps.push(docTips()[0]);
-    if (urgent[0]) steps.push(deadlineTips()[0]);
-    if (act[0] && c.docs > 0 && c.missing.length === 0) {
+    const ready = !!act[0] && c.docs > 0 && c.missing.length === 0;
+    const skip = ready ? act[0].slug : undefined;
+    if (urgentAll.some((x) => x.slug !== skip)) steps.push(deadlineTips(skip)[0]);
+    if (ready) {
       const o: T[] = [
         { uz: "{t} bo'yicha tayyorgarlik holatidasiz, endi arizani topshirish vaqti.", ru: 'По «{t}» вы на стадии подготовки, пора подавать заявку.', en: 'You are preparing for {t}; time to submit the application.' },
         { uz: '{t}: hujjatlar tayyor, "Ariza topshirish" tugmasini bosing.', ru: '{t}: документы готовы, нажмите «Подать заявку».', en: '{t}: documents are ready, press "Submit application".' },

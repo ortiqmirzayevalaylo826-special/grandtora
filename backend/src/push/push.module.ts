@@ -1,7 +1,7 @@
 import { Body, Controller, Get, Injectable, Logger, Module, OnModuleInit, Post, BadRequestException, UseGuards } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { Type } from 'class-transformer';
-import { IsBoolean, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
+import { IsBoolean, IsDefined, IsOptional, IsString, MaxLength, ValidateNested } from 'class-validator';
 import * as webpush from 'web-push';
 import { PrismaService } from '../prisma/prisma.module';
 import { AuthUser, CurrentUser, JwtAuthGuard } from '../common/auth';
@@ -17,7 +17,7 @@ const allowed = (endpoint: string) => { try { const u = new URL(endpoint); retur
 class KeysDto { @IsString() @MaxLength(200) p256dh: string; @IsString() @MaxLength(100) auth: string }
 class SubDto {
   @IsString() @MaxLength(1000) endpoint: string;
-  @ValidateNested() @Type(() => KeysDto) keys: KeysDto;
+  @IsDefined() @ValidateNested() @Type(() => KeysDto) keys: KeysDto;
   @IsOptional() @IsBoolean() reminders?: boolean;
 }
 class EndpointDto { @IsString() @MaxLength(1000) endpoint: string }
