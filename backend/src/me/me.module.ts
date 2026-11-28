@@ -13,6 +13,7 @@ import { StorageService } from '../storage/storage.module';
 import { AuthUser, CurrentUser, JwtAuthGuard } from '../common/auth';
 import { matchScore, toNum } from '../common/match';
 import { ScholarshipsService } from '../scholarships/scholarships.service';
+import { buildAdvice, detectTopic, Loc, Topic, TOPICS } from './advisor';
 
 const PW = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,72}$/;
 
@@ -192,6 +193,40 @@ export class MeController {
         ),
       }))
       .sort((a, b) => b.match.percent - a.match.percent).slice(0, 30);
+  }
+
+  // ---- Maslahatchi: AI'siz, qoidalarga asoslangan, har safar turlicha javob ----
+  @Get('advice') async advice(@CurrentUser() u: AuthUser, @Query('topic') topic?: string, @Query('q') q?: string, @Query('locale') locale?: string) {
+    const L: Loc = locale === 'ru' || locale === 'en' ? locale : 'uz';
+    const t: Topic = (TOPICS as string[]).includes(topic ?? '') ? (topic as Topic) : detectTopic(q) ?? 'plan';
+    const [me, p, docs, apps, saved] = await Promise.all([
+      this.db.user.findUnique({ where: { id: u.id }, select: { firstName: true } }),
+      this.db.profile.findUnique({ where: { userId: u.id } }),
+      this.db.document.count({ where: { userId: u.id } }),
+      this.db.application.findMany({ where: { userId: u.id }, include: { scholarship: { include: { translations: true } } } }),
+      this.db.savedScholarship.findMany({ where: { userId: u.id }, include: { scholarship: { include: { translations: true } } }, take: 30 }),
+    ]);
+    const days = (d: Date | null) => (d ? Math.ceil((d.getTime() - Date.now()) / 864e5) : null);
+    const title = (x: any) => this.sch.present(x, L).tr?.title ?? x.slug;
+    const age = p?.birthYear ? new Date().getFullYear() - p.birthYear : null;
+    const keys = ['country', 'university', 'faculty', 'major', 'level', 'gpa', 'ielts', 'birthYear', 'achievements', 'interests'];
+    const missing = keys.filter((k) => { const v = (p as any)?.[k]; return v == null || v === ''; });
+    const rows = await this.db.scholarship.findMany({ where: { status: 'PUBLISHED', OR: [{ rolling: true }, { deadline: { gte: new Date() } }] }, include: { translations: true }, take: 200 });
+    const label: Record<string, Record<Loc, string>> = {
+      level: { uz: 'daraja', ru: 'уровень', en: 'level' }, field: { uz: "yo'nalish", ru: 'направление', en: 'field' }, ielts: { uz: 'IELTS', ru: 'IELTS', en: 'IELTS' },
+      gpa: { uz: 'GPA', ru: 'GPA', en: 'GPA' }, age: { uz: 'yosh', ru: 'возраст', en: 'age' },
+    };
+    const top = rows.map((s) => {
+      const m = matchScore({ levels: s.levels, fields: s.fields, ieltsMin: toNum(s.ieltsMin), gpaMin: toNum(s.gpaMin), ageMin: s.ageMin, ageMax: s.ageMax }, { level: p?.level, major: p?.major, gpa: toNum(p?.gpa), ielts: toNum(p?.ielts), age });
+      return { slug: s.slug, title: title(s), percent: m.percent, fails: m.checks.filter((c) => !c.ok).map((c) => label[c.key]?.[L] ?? c.key), ieltsMin: toNum(s.ieltsMin) };
+    }).sort((a, b) => b.percent - a.percent).slice(0, 5);
+    const out = buildAdvice({
+      name: me?.firstName || '', missing, filled: keys.length - missing.length, total: keys.length, ielts: toNum(p?.ielts), gpa: toNum(p?.gpa), docs,
+      apps: apps.map((a) => ({ slug: a.scholarship.slug, title: title(a.scholarship), status: a.status, review: a.review, days: a.scholarship.rolling ? null : days(a.scholarship.deadline) })),
+      saved: saved.map((x) => ({ slug: x.scholarship.slug, title: title(x.scholarship), days: x.scholarship.rolling ? null : days(x.scholarship.deadline) })),
+      top,
+    }, t, L);
+    return { ...out, topics: TOPICS };
   }
 
   // ---- bildirishnomalar ----

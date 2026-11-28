@@ -11,6 +11,7 @@ import { AuthUser, CurrentUser, JwtAuthGuard, Roles, RolesGuard } from '../commo
 const clamp = (v: unknown, d: number, min: number, max: number) => Math.min(max, Math.max(min, parseInt(String(v ?? ''), 10) || d));
 const dir = (v?: string): 'asc' | 'desc' => (v === 'asc' ? 'asc' : 'desc');
 const day = (d: Date) => d.toISOString().slice(0, 10);
+const startOfDay = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
 const csv = (v: unknown) => { let s = String(v ?? ''); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return `"${s.replace(/"/g, '""')}"`; };
 const SECTION: Record<string, string> = { Scholarship: 'grants', User: 'users', Review: 'reviews', Ticket: 'tickets', Country: 'catalog', Category: 'catalog', Freshness: 'fresh', Conversation: 'chat', Broadcast: 'chat', Auth: 'auth', Program: 'fresh', Complaint: 'complaints' };
 const sectionOf = (entity: string) => SECTION[entity] ?? 'other';
@@ -260,14 +261,19 @@ export class PanelController {
     const where: Prisma.UserWhereInput = {
       ...(q.role === 'ADMIN' || q.role === 'STUDENT' ? { role: q.role } : {}),
       ...(q.status === 'blocked' ? { blockedAt: { not: null } } : q.status === 'active' ? { blockedAt: null, emailVerifiedAt: { not: null } } : q.status === 'unverified' ? { emailVerifiedAt: null } : {}),
+      ...(q.joined === 'today' ? { createdAt: { gte: startOfDay() } } : q.joined === 'week' ? { createdAt: { gte: new Date(Date.now() - 7 * 864e5) } } : {}),
+      ...(['BACHELOR', 'MASTER', 'PHD', 'POSTDOC', 'SHORT'].includes(q.level) ? { profile: { is: { level: q.level } } } : {}),
       ...(q.q ? { OR: [{ email: { contains: String(q.q), mode: 'insensitive' } }, { firstName: { contains: String(q.q), mode: 'insensitive' } }, { lastName: { contains: String(q.q), mode: 'insensitive' } }] } : {}),
     };
     const sortKey = ['createdAt', 'lastActiveAt', 'firstName', 'email', 'role'].includes(q.sort) ? q.sort : 'createdAt';
-    const [total, rows] = await Promise.all([
+    const [total, rows, all, students, admins, blocked, unverified, today] = await Promise.all([
       this.db.user.count({ where }),
       this.db.user.findMany({ where, orderBy: { [sortKey]: dir(q.dir) } as any, skip: (page - 1) * limit, take: limit, select: { id: true, email: true, firstName: true, lastName: true, role: true, createdAt: true, lastActiveAt: true, blockedAt: true, emailVerifiedAt: true } }),
+      this.db.user.count(), this.db.user.count({ where: { role: 'STUDENT' } }), this.db.user.count({ where: { role: 'ADMIN' } }),
+      this.db.user.count({ where: { blockedAt: { not: null } } }), this.db.user.count({ where: { emailVerifiedAt: null } }),
+      this.db.user.count({ where: { createdAt: { gte: startOfDay() } } }),
     ]);
-    return { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)), items: rows };
+    return { total, page, limit, pages: Math.max(1, Math.ceil(total / limit)), items: rows, counts: { all, students, admins, blocked, unverified, today } };
   }
 
   @Get('users/:id') async user(@Param('id', ParseUUIDPipe) id: string) {

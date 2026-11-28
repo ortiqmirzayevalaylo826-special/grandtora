@@ -39,13 +39,13 @@ export default function AdminDashboard() {
       {error ? <ErrorState onRetry={reload} /> : !data ? <Skeleton rows={6} /> : (
         <div className={`space-y-5 ${loading ? 'opacity-70 transition' : ''}`}>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-7">
-            <StatCard icon="list" label={L('Jami grantlar', 'Всего грантов', 'Total grants')} value={data.cards.total} />
-            <StatCard icon="check" label={L('Faol grantlar', 'Активные гранты', 'Active grants')} value={data.cards.active} />
-            <StatCard icon="users" label={L('Foydalanuvchilar', 'Пользователи', 'Users')} value={data.cards.users} tone="bg-sky-50 text-sky-700" />
-            <StatCard icon="user" label={L("Bugun ro'yxatdan o'tgan", 'Регистрации сегодня', 'Signed up today')} value={data.cards.todayReg} tone="bg-violet-50 text-violet-700" />
-            <StatCard icon="clock" label={L('Tekshiruv kutilmoqda', 'Ожидают проверки', 'Pending review')} value={data.cards.pending} tone="bg-amber-50 text-amber-700" />
-            <StatCard icon="inbox" label={L('Yangi murojaatlar', 'Новые обращения', 'New inquiries')} value={data.cards.newTickets} tone="bg-orange-50 text-orange-700" />
-            <StatCard icon="ban" label={L('Bloklanganlar', 'Заблокированные', 'Blocked users')} value={data.cards.blocked} tone="bg-red-50 text-red-700" />
+            <StatCard icon="list" label={L('Jami grantlar', 'Всего грантов', 'Total grants')} value={data.cards.total} href="/admin/scholarships" />
+            <StatCard icon="check" label={L('Faol grantlar', 'Активные гранты', 'Active grants')} value={data.cards.active} href="/admin/scholarships?status=PUBLISHED" />
+            <StatCard icon="users" label={L('Foydalanuvchilar', 'Пользователи', 'Users')} value={data.cards.users} tone="bg-sky-50 text-sky-700" href="/admin/users" />
+            <StatCard icon="user" label={L("Bugun ro'yxatdan o'tgan", 'Регистрации сегодня', 'Signed up today')} value={data.cards.todayReg} tone="bg-violet-50 text-violet-700" href="/admin/users?joined=today" />
+            <StatCard icon="clock" label={L('Tekshiruv kutilmoqda', 'Ожидают проверки', 'Pending review')} value={data.cards.pending} tone="bg-amber-50 text-amber-700" href="/admin/scholarships?status=PENDING" />
+            <StatCard icon="inbox" label={L('Yangi murojaatlar', 'Новые обращения', 'New inquiries')} value={data.cards.newTickets} tone="bg-orange-50 text-orange-700" href="/admin/tickets" />
+            <StatCard icon="ban" label={L('Bloklanganlar', 'Заблокированные', 'Blocked users')} value={data.cards.blocked} tone="bg-red-50 text-red-700" href="/admin/users?status=blocked" />
           </div>
 
           <div className="grid gap-5 lg:grid-cols-5">
@@ -54,7 +54,7 @@ export default function AdminDashboard() {
             </Panel>
             <Panel className="lg:col-span-2" title={L("Ta'lim bosqichlari bo'yicha grantlar", 'Гранты по уровням', 'Grants by level')}>
               {totalLvl === 0 ? <EmptyState text={L("Nashr etilgan grant yo'q", 'Нет опубликованных грантов', 'No published grants')} /> : (
-                <Donut center={totalLvl} sub={L('daraja yozuvi', 'записей', 'entries')} parts={data.byLevel.map((x, i) => ({ label: lv(x.level), n: x.n, color: COLORS[i % COLORS.length] }))} />
+                <Donut center={totalLvl} sub={L('daraja yozuvi', 'записей', 'entries')} parts={data.byLevel.map((x, i) => ({ label: lv(x.level), n: x.n, color: COLORS[i % COLORS.length], href: `/admin/scholarships?level=${x.level}` }))} />
               )}
             </Panel>
           </div>
@@ -68,8 +68,10 @@ export default function AdminDashboard() {
                 <ul className="space-y-3">
                   {data.byCountry.map((c) => (
                     <li key={c.code}>
+                      <Link href={`/admin/scholarships?country=${c.code}`} className="-mx-2 block rounded-lg px-2 py-1 hover:bg-slate-50">
                       <div className="mb-1 flex items-center justify-between gap-2 text-sm"><span className="flex min-w-0 items-center gap-2"><Flag code={c.code} className="h-4 w-6" /><span className="truncate">{cName(c)}</span></span><b>{c.n}</b></div>
                       <div className="h-2 rounded-full bg-slate-100"><div className="h-2 rounded-full bg-primary" style={{ width: `${(c.n / maxC) * 100}%` }} /></div>
+                      </Link>
                     </li>
                   ))}
                 </ul>
@@ -95,7 +97,7 @@ export default function AdminDashboard() {
             <Panel title={L('Eng mashhur grantlar', 'Самые популярные гранты', 'Most popular grants')}>
               {data.popular.length === 0 ? <EmptyState text={L("Ma'lumot yo'q", 'Нет данных', 'No data')} /> : (
                 <ul className="space-y-3">{data.popular.map((g, i) => (
-                  <li key={g.id} className="flex items-center gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent text-xs font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{g.title}</p><p className="truncate text-xs text-muted">{g.organization}</p></div><span className="text-xs font-semibold text-navy">{g.views}</span></li>
+                  <li key={g.id} className="flex items-center gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-accent text-xs font-bold text-primary">{i + 1}</span><div className="min-w-0 flex-1"><Link href={`/admin/scholarships/${g.id}`} className="block truncate text-sm font-semibold hover:text-primary">{g.title}</Link><p className="truncate text-xs text-muted">{g.organization}</p></div><span className="text-xs font-semibold text-navy">{g.views}</span></li>
                 ))}</ul>
               )}
             </Panel>

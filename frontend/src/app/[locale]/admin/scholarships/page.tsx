@@ -27,7 +27,7 @@ export default function AdminGrants() {
   const lv = useTranslations('level');
   const fu = useTranslations('funding');
   const sp = useSearchParams();
-  const tb = useTable({ sort: 'updatedAt', f: { status: sp.get('status') ?? '', country: '', level: '', funding: '' } });
+  const tb = useTable({ sort: 'updatedAt', f: { status: sp.get('status') ?? '', country: sp.get('country') ?? '', level: sp.get('level') ?? '', funding: sp.get('funding') ?? '' } });
   const { data, error, loading, reload } = useQuery<Page>(`/admin/panel/grants?${tb.qs}`);
   const countries = useQuery<{ code: string; nameUz: string; nameRu: string; nameEn: string }[]>('/admin/countries');
   const [sel, setSel] = useState<Set<string>>(new Set());

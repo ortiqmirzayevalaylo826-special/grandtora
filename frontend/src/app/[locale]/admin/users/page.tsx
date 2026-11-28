@@ -1,14 +1,15 @@
 'use client';
 import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/routing';
 import { api, ApiError, useQuery } from '@/lib/client';
 import { useErr } from '@/components/ui';
 import { LANG_NAMES } from '@/components/LangSwitch';
-import { Avatar, Badge, Col, Confirm, DataTable, Drawer, IconBtn, PageTitle, Pagination, Panel, SearchBox, Select, Skeleton, useDateFmt, useL, useTable, useToast } from '@/components/admin/kit';
+import { Avatar, Badge, Col, Confirm, DataTable, Drawer, IconBtn, PageTitle, Pagination, Panel, SearchBox, Select, Skeleton, StatCard, useDateFmt, useL, useTable, useToast } from '@/components/admin/kit';
 
 interface Row { id: string; email: string; firstName: string; lastName: string; role: 'STUDENT' | 'ADMIN'; createdAt: string; lastActiveAt: string | null; blockedAt: string | null; emailVerifiedAt: string | null }
-interface Page { items: Row[]; total: number; page: number; pages: number; limit: number }
+interface Page { items: Row[]; total: number; page: number; pages: number; limit: number; counts?: { all: number; students: number; admins: number; blocked: number; unverified: number; today: number } }
 interface Detail {
   user: Row & { locale: string }; profile: any | null; sessions: number; reviews: number;
   saved: { id: string; slug: string; title: string }[]; applications: { id: string; slug: string; title: string; status: string; updatedAt: string }[]; activity: { id: string; action: string; entity: string; createdAt: string }[];
@@ -21,7 +22,8 @@ export default function AdminUsers() {
   const err = useErr();
   const toast = useToast();
   const lv = useTranslations('level');
-  const tb = useTable({ sort: 'createdAt', f: { role: '', status: '' } });
+  const sp = useSearchParams();
+  const tb = useTable({ sort: 'createdAt', f: { role: sp.get('role') ?? '', status: sp.get('status') ?? '', joined: sp.get('joined') ?? '', level: sp.get('level') ?? '' } });
   const { data, error, loading, reload } = useQuery<Page>(`/admin/panel/users?${tb.qs}`);
   const [open, setOpen] = useState<string | null>(null);
   const [block, setBlock] = useState<Row | null>(null);
@@ -75,11 +77,27 @@ export default function AdminUsers() {
   return (
     <div>
       <PageTitle title={L('Foydalanuvchilar', 'Пользователи', 'Users')} sub={data ? L(`Jami ${data.total} ta`, `Всего: ${data.total}`, `${data.total} in total`) : undefined} />
+      {data?.counts && (() => {
+        const c = data.counts; const f = tb.s.f;
+        const pick = (role: string, status: string, joined: string) => { tb.setFilter('role', role); tb.setFilter('status', status); tb.setFilter('joined', joined); };
+        const isAll = !f.role && !f.status && !f.joined;
+        return (
+          <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+            <StatCard icon="users" label={L('Hammasi', 'Все', 'All')} value={c.all} active={isAll} onClick={() => pick('', '', '')} />
+            <StatCard icon="user" label={L('Talabalar', 'Студенты', 'Students')} value={c.students} tone="bg-sky-50 text-sky-700" active={f.role === 'STUDENT' && !f.status && !f.joined} onClick={() => pick('STUDENT', '', '')} />
+            <StatCard icon="shield" label="Admin" value={c.admins} tone="bg-violet-50 text-violet-700" active={f.role === 'ADMIN' && !f.status && !f.joined} onClick={() => pick('ADMIN', '', '')} />
+            <StatCard icon="clock" label={L("Bugun qo'shilgan", 'Сегодня', 'Joined today')} value={c.today} tone="bg-amber-50 text-amber-700" active={f.joined === 'today'} onClick={() => pick('', '', 'today')} />
+            <StatCard icon="mail" label={L('Tasdiqlanmagan', 'Не подтверждены', 'Unverified')} value={c.unverified} tone="bg-orange-50 text-orange-700" active={f.status === 'unverified'} onClick={() => pick('', 'unverified', '')} />
+            <StatCard icon="ban" label={L('Bloklanganlar', 'Заблокированные', 'Blocked')} value={c.blocked} tone="bg-red-50 text-red-700" active={f.status === 'blocked'} onClick={() => pick('', 'blocked', '')} />
+          </div>
+        );
+      })()}
       <div className="mb-4 flex flex-wrap gap-2">
         <SearchBox value={tb.qInput} onChange={tb.setQInput} placeholder={L('Ism, email bo‘yicha qidirish', 'Поиск по имени или email', 'Search by name or email')} />
         <Select value={tb.s.f.role} onChange={(v) => tb.setFilter('role', v)} label={L('Rol: barchasi', 'Роль: все', 'Role: all')} options={[['STUDENT', L('Talaba', 'Студент', 'Student')], ['ADMIN', 'Admin']]} />
         <Select value={tb.s.f.status} onChange={(v) => tb.setFilter('status', v)} label={L('Holat: barchasi', 'Статус: все', 'Status: all')} options={[['active', L('Faol', 'Активен', 'Active')], ['blocked', L('Bloklangan', 'Заблокирован', 'Blocked')], ['unverified', L('Tasdiqlanmagan', 'Не подтверждён', 'Unverified')]]} />
-        {(tb.s.q || tb.s.f.role || tb.s.f.status) && <button className="btn btn-ghost" onClick={tb.reset}>{L('Tozalash', 'Сбросить', 'Reset')}</button>}
+        <Select value={tb.s.f.level} onChange={(v) => tb.setFilter('level', v)} label={L('Bosqich: barchasi', 'Уровень: все', 'Level: all')} options={['BACHELOR', 'MASTER', 'PHD', 'POSTDOC', 'SHORT'].map((l) => [l, lv(l)])} />
+        {(tb.s.q || tb.s.f.role || tb.s.f.status || tb.s.f.joined || tb.s.f.level) && <button className="btn btn-ghost" onClick={tb.reset}>{L('Tozalash', 'Сбросить', 'Reset')}</button>}
       </div>
       <DataTable cols={cols} rows={data?.items} loading={loading} error={!!error} onRetry={reload} card={card} sort={tb.s.sort} dir={tb.s.dir} onSort={tb.toggleSort} onRow={(u) => setOpen(u.id)}
         empty={L('Foydalanuvchi topilmadi', 'Пользователи не найдены', 'No users found')} />

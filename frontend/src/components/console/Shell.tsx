@@ -23,6 +23,7 @@ const STUDENT: Item[] = [
   { href: '/app', key: 'overview', icon: 'home' },
   { href: '/app/grants', key: 'explore', icon: 'search' },
   { href: '/app/recommended', key: 'recommended', icon: 'star' },
+  { href: '/app/advisor', key: 'advisor', icon: 'bulb' },
   { href: '/app/saved', key: 'saved', icon: 'heart' },
   { href: '/app/applications', key: 'applications', icon: 'list' },
   { href: '/app/documents', key: 'documents', icon: 'file' },
@@ -45,7 +46,7 @@ const ADMIN: Item[] = [
   { href: '/admin/audit', key: 'a_audit', icon: 'log' },
 ];
 const GROUPS: { t: [string, string, string]; keys: string[] }[] = [
-  { t: ['Asosiy', 'Основное', 'Main'], keys: ['overview', 'explore', 'recommended', 'saved', 'applications', 'documents', 'calendar'] },
+  { t: ['Asosiy', 'Основное', 'Main'], keys: ['overview', 'explore', 'recommended', 'advisor', 'saved', 'applications', 'documents', 'calendar'] },
   { t: ['Boshqaruv', 'Управление', 'Manage'], keys: ['messages', 'notifications', 'profile', 'settings'] },
   { t: ['Yordam', 'Помощь', 'Help'], keys: ['help'] },
 ];

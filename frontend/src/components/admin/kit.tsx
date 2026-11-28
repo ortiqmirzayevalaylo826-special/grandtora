@@ -2,6 +2,7 @@
 import { createContext, ReactNode, useContext, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { useLocale } from 'next-intl';
 import { Icon } from '@/components/ui';
+import { Link } from '@/i18n/routing';
 
 /** Admin panel matnlari uchun: uz / ru / en variantlarini joyida yozish */
 export function useL() {
@@ -188,7 +189,7 @@ export function useTable(init: { sort: string; dir?: 'asc' | 'desc'; limit?: num
     setLimit: (limit: number) => setS((x) => ({ ...x, limit, page: 1 })),
     setFilter: (k: string, v: string) => setS((x) => ({ ...x, f: { ...x.f, [k]: v }, page: 1 })),
     toggleSort: (col: string) => setS((x) => (x.sort === col ? { ...x, dir: x.dir === 'asc' ? 'desc' : 'asc' } : { ...x, sort: col, dir: 'asc' })),
-    reset: () => { setQInput(''); setS((x) => ({ ...x, page: 1, q: '', f: init.f ?? {} })); },
+    reset: () => { setQInput(''); setS((x) => ({ ...x, page: 1, q: '', f: Object.fromEntries(Object.keys(init.f ?? {}).map((k) => [k, ''])) })); },
   };
 }
 
@@ -295,13 +296,18 @@ export function IconBtn({ icon, label, onClick, tone = '', href }: { icon: strin
 }
 
 // ---------- statistika kartasi va grafiklar ----------
-export function StatCard({ icon, label, value, tone = 'text-primary bg-accent' }: { icon: string; label: string; value: ReactNode; tone?: string }) {
-  return (
-    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-[#E5E7EB] bg-white p-4 shadow-card">
+export function StatCard({ icon, label, value, tone = 'text-primary bg-accent', href, onClick, active }: { icon: string; label: string; value: ReactNode; tone?: string; href?: string; onClick?: () => void; active?: boolean }) {
+  const cls = `flex min-w-0 items-center gap-3 rounded-2xl border bg-white p-4 text-left shadow-card ${active ? 'border-primary ring-2 ring-primary/20' : 'border-[#E5E7EB]'} ${href || onClick ? 'transition hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-md active:scale-[.98]' : ''}`;
+  const body = (
+    <>
       <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${tone}`}><Icon name={icon} /></span>
-      <div className="min-w-0"><p className="font-head text-2xl font-extrabold leading-none text-navy">{value}</p><p className="mt-1 truncate text-xs text-muted">{label}</p></div>
-    </div>
+      <div className="min-w-0 flex-1"><p className="font-head text-2xl font-extrabold leading-none text-navy">{value}</p><p className="mt-1 truncate text-xs text-muted">{label}</p></div>
+      {(href || onClick) && <span className="shrink-0 text-muted" aria-hidden>›</span>}
+    </>
   );
+  if (href) return <Link href={href} className={cls}>{body}</Link>;
+  if (onClick) return <button type="button" onClick={onClick} aria-pressed={!!active} className={cls + ' w-full'}>{body}</button>;
+  return <div className={cls}>{body}</div>;
 }
 
 /** Chiziqli grafik (SVG, ekranga moslashadi) */
@@ -334,7 +340,7 @@ export function LineChart({ data, color = '#087F5B', label }: { data: { day: str
   );
 }
 
-export function Donut({ parts, center, sub }: { parts: { label: string; n: number; color: string }[]; center: ReactNode; sub: string }) {
+export function Donut({ parts, center, sub }: { parts: { label: string; n: number; color: string; href?: string }[]; center: ReactNode; sub: string }) {
   const total = parts.reduce((a, p) => a + p.n, 0);
   const R = 52, C = 2 * Math.PI * R;
   let acc = 0;
@@ -350,7 +356,7 @@ export function Donut({ parts, center, sub }: { parts: { label: string; n: numbe
         <div className="absolute inset-0 grid place-items-center text-center"><div><p className="font-head text-2xl font-extrabold text-navy">{center}</p><p className="text-[11px] text-muted">{sub}</p></div></div>
       </div>
       <ul className="w-full min-w-0 space-y-1.5 text-sm">
-        {parts.map((p) => <li key={p.label} className="flex items-center justify-between gap-3"><span className="flex min-w-0 items-center gap-2"><i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} /><span className="truncate">{p.label}</span></span><b className="shrink-0 text-navy">{total ? Math.round((p.n / total) * 100) : 0}%</b></li>)}
+        {parts.map((p) => { const inner = <><span className="flex min-w-0 items-center gap-2"><i className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: p.color }} /><span className="truncate">{p.label}</span></span><b className="shrink-0 text-navy">{p.n} · {total ? Math.round((p.n / total) * 100) : 0}%</b></>; return <li key={p.label}>{p.href ? <Link href={p.href} className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-1.5 hover:bg-slate-50">{inner}</Link> : <div className="flex items-center justify-between gap-3">{inner}</div>}</li>; })}
       </ul>
     </div>
   );
