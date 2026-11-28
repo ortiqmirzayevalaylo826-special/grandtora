@@ -51,7 +51,7 @@ const GROUPS: { t: [string, string, string]; keys: string[] }[] = [
   { t: ['Yordam', 'Помощь', 'Help'], keys: ['help'] },
 ];
 const BOTTOM: Record<'student' | 'admin', string[]> = {
-  student: ['overview', 'recommended', 'applications', 'messages', 'notifications'],
+  student: ['overview', 'applications', 'advisor', 'messages'],
   admin: ['a_stats', 'a_sch', 'a_users', 'a_reports'],
 };
 

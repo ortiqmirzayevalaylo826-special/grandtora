@@ -50,7 +50,8 @@ export function buildAdvice(c: AdviceCtx, topic: Topic, L: Loc, r: () => number 
   B.push({ kind: 'intro', text: fmt(pick(INTRO[topic], r)[L], { name: c.name }) });
   const act = c.apps.filter((a) => ['INTERESTED', 'PREPARING'].includes(a.status));
   const open = c.apps.filter((a) => !['ACCEPTED', 'REJECTED'].includes(a.status) && a.review == null);
-  const urgent = [...open, ...c.saved].filter((x) => x.days != null && x.days >= 0).sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
+  const done = new Set(c.apps.filter((a) => a.review != null || ['SUBMITTED', 'ACCEPTED', 'REJECTED'].includes(a.status)).map((a) => a.slug));
+  const urgent = [...open, ...c.saved.filter((s) => !done.has(s.slug))].filter((x) => x.days != null && x.days >= 0).sort((a, b) => (a.days ?? 0) - (b.days ?? 0));
   const pct = c.total ? Math.round((c.filled / c.total) * 100) : 0;
 
   const profileTips = (): Block[] => {

@@ -63,7 +63,7 @@ export async function demoUsers(db: PrismaClient) {
   const d = by('daad-scholarships');
   const k1 = `demo-${s1.id}-7`, k2 = `demo-${s1.id}-sys`;
   if (d) await db.notification.upsert({ where: { dedupeKey: k1 }, update: {}, create: { userId: s1.id, type: 'DEADLINE_REMINDER', dedupeKey: k1, payload: { scholarshipId: d.id, slug: d.slug, level: 7 } } });
-  await db.notification.upsert({ where: { dedupeKey: k2 }, update: {}, create: { userId: s1.id, type: 'SYSTEM', dedupeKey: k2, payload: {} } });
+  await db.notification.upsert({ where: { dedupeKey: k2 }, update: { payload: { title: 'Yangi imkoniyat: Maslahatchi', body: "Maslahatchi bo'limi profilingiz, hujjatlaringiz va muddatlaringizga qarab shaxsiy tavsiyalar beradi." } }, create: { userId: s1.id, type: 'SYSTEM', dedupeKey: k2, payload: { title: 'Yangi imkoniyat: Maslahatchi', body: "Maslahatchi bo'limi profilingiz, hujjatlaringiz va muddatlaringizga qarab shaxsiy tavsiyalar beradi." } } });
   // ---- Demo kontent: admin paneli bo'sh ko'rinmasligi uchun (takroran ishga tushirilsa ham ikkilanmaydi) ----
   const s2 = await db.user.findUnique({ where: { email: 'demo.student2@grantora.demo' } });
   const ch = by('chevening');
