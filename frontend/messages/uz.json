@@ -530,7 +530,7 @@
     "feat1": "Grantlar va dasturlar katalogi",
     "feat2": "Shaxsiy kabinet va ariza kuzatuvi",
     "feat3": "Hujjatlar ombori",
-    "feat4": "Email eslatmalar",
+    "feat4": "Email va telefon ekraniga xabarlar",
     "trustT": "Ishonchli ma'lumot bilan ishlash tamoyili",
     "trustP": "Har bir grant rasmiy manbaga havola bilan beriladi. Muddatlar yangilik tekshiruvidan o'tadi. Namuna ma'lumotlar alohida belgilanadi. Moslik foizi qabul qilinish kafolati emas.",
     "futureT": "Kelajak maqsadlari",
@@ -538,7 +538,9 @@
     "future2": "Haqiqiy talabalar hikoyalari va sharhlari",
     "future3": "Mobil ilova va Telegram bot",
     "teamT": "Jamoa",
-    "teamP": "Loyiha ustida ishlayotgan jamoa haqida ma'lumot tez orada qo'shiladi."
+    "teamP": "Loyiha ustida ishlayotgan jamoa haqida ma'lumot tez orada qo'shiladi.",
+    "feat5": "Maslahatchi: shaxsiy tavsiyalar",
+    "feat6": "Platforma orqali ariza topshirish va tekshiruv"
   },
   "faq": {
     "title": "Ko'p beriladigan savollar",
@@ -561,7 +563,11 @@
     "q9": "Grantga hujjatlar qanday topshiriladi?",
     "a9": "Hujjatlar rasmiy dastur saytida yoki portalida topshiriladi. Grantora'da hujjatlaringizni tayyor saqlab, checklist orqali nazorat qilasiz.",
     "q10": "Grantora orqali bevosita ariza topshirish mumkinmi?",
-    "a10": "Yo'q. Grantora ma'lumot va tayyorgarlik vositasi: ariza har doim rasmiy sayt orqali topshiriladi, havola grant sahifasida bor."
+    "a10": "Yo'q. Grantora ma'lumot va tayyorgarlik vositasi: ariza har doim rasmiy sayt orqali topshiriladi, havola grant sahifasida bor.",
+    "q11": "Telefon ekraniga xabar qanday yoqiladi?",
+    "a11": "Sozlamalar → Bildirishnomalar bo'limida «Ekranda xabar chiqarish» ni yoqing va brauzer ruxsatini bering. Ariza natijasi, administrator xabarlari va muddat eslatmalari ilova yopiq bo'lsa ham telefon ekranining tepasida chiqadi. iPhone'da avval saytni «Bosh ekranga qo'shish» kerak.",
+    "q12": "Arizani Grantora orqali topshirsa bo'ladimi?",
+    "a12": "Grantora'da ariza topshirish — motivatsiya va hujjatlaringizni administratorga ko'rib chiqish uchun yuborish: u tayyorgarligingizni tekshirib, natijani bildirishnomada yuboradi. Rasmiy dastur arizasi esa baribir rasmiy saytda topshiriladi."
   },
   "contact": {
     "title": "Biz bilan bog'laning",

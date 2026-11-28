@@ -23,7 +23,7 @@ export default async function About({ params }: { params: Promise<{ locale: stri
     { v: stats?.programs, l: h('statPrograms'), i: 'folder' }, { v: stats?.students, l: h('statStudents'), i: 'users' },
   ];
   const help = ['help1', 'help2', 'help3', 'help4'] as const;
-  const feat = [['feat1', 'search'], ['feat2', 'list'], ['feat3', 'file'], ['feat4', 'bell']] as const;
+  const feat = [['feat1', 'search'], ['feat2', 'list'], ['feat3', 'file'], ['feat4', 'bell'], ['feat5', 'bulb'], ['feat6', 'send']] as const;
   const fut = ['future1', 'future2', 'future3'] as const;
   return (
     <div>

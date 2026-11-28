@@ -19,3 +19,22 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(fetch(req).catch(() => caches.match('/offline.html')));
   }
 });
+
+/* Telefon ekraniga xabar (Web Push): ilova yopiq bo'lsa ham tepada chiqadi */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) { d = { title: 'Grantora', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Grantora', {
+    body: d.body || '', icon: '/img/logo-mark.png', badge: '/icons/icon-192.png', tag: d.tag || 'grantora', data: { url: d.url || '/' },
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || '/';
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    for (const c of list) {
+      if (c.url.startsWith(self.location.origin) && 'focus' in c) { if ('navigate' in c) c.navigate(url); return c.focus(); }
+    }
+    return self.clients.openWindow(url);
+  }));
+});

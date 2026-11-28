@@ -125,6 +125,7 @@ model User {
   reports       ProblemReport[]
   refreshTokens RefreshToken[]
   conversation  Conversation?
+  pushSubs      PushSubscription[]
 }
 
 model Profile {
@@ -310,9 +311,29 @@ model Notification {
   dedupeKey String?          @unique          // bir xil eslatma ikki marta yaratilmasligi uchun
   payload   Json
   readAt    DateTime?
+  pushedAt  DateTime?                         // telefonga push yuborilgan vaqt (takror yuborilmasligi uchun)
   createdAt DateTime         @default(now())
 
   @@index([userId, readAt])
+  @@index([pushedAt, createdAt])
+}
+
+model PushSubscription {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  reminders Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model KeyValue {
+  key   String @id
+  value String
 }
 
 model Review {

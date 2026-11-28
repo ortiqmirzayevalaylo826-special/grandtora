@@ -530,7 +530,7 @@
     "feat1": "Catalogue of grants and programmes",
     "feat2": "Personal dashboard and application tracker",
     "feat3": "Document storage",
-    "feat4": "Email reminders",
+    "feat4": "Email and phone-screen notifications",
     "trustT": "How we work with reliable information",
     "trustP": "Every grant links to an official source. Deadlines go through freshness checks. Sample data are labelled separately. The match percentage is not an admission guarantee.",
     "futureT": "Future goals",
@@ -538,7 +538,9 @@
     "future2": "Real student stories and reviews",
     "future3": "A mobile app and a Telegram bot",
     "teamT": "Team",
-    "teamP": "Information about the project team will be added soon."
+    "teamP": "Information about the project team will be added soon.",
+    "feat5": "Advisor: personal recommendations",
+    "feat6": "Applying through the platform with admin review"
   },
   "faq": {
     "title": "Frequently asked questions",
@@ -561,7 +563,11 @@
     "q9": "How are documents submitted for a grant?",
     "a9": "Documents are submitted on the programme's official website or portal. In Grantora you keep your documents ready and follow them with a checklist.",
     "q10": "Can I apply directly through Grantora?",
-    "a10": "No. Grantora is an information and preparation tool: applications are always submitted through the official website, and the link is on the grant page."
+    "a10": "No. Grantora is an information and preparation tool: applications are always submitted through the official website, and the link is on the grant page.",
+    "q11": "How do I turn on phone-screen notifications?",
+    "a11": "In Settings → Notifications switch on “Show on screen” and allow it in the browser. Application results, admin messages and deadline reminders then appear at the top of your screen even when the app is closed. On iPhone, add the site to your Home Screen first.",
+    "q12": "Can I apply through Grantora?",
+    "a12": "In Grantora you send your motivation and documents to an administrator for review; they check your preparation and send the result as a notification. The official programme application is still filed on the official site."
   },
   "contact": {
     "title": "Get in touch",

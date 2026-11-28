@@ -13,7 +13,7 @@ export default async function Faq({ params }: { params: Promise<{ locale: string
   setRequestLocale(locale);
   const t = await getTranslations('faq');
   const n = await getTranslations('nav');
-  const items = Array.from({ length: 10 }, (_, i) => i + 1);
+  const items = Array.from({ length: 12 }, (_, i) => i + 1);
   const ld = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: items.map((i) => ({ '@type': 'Question', name: t(`q${i}`), acceptedAnswer: { '@type': 'Answer', text: t(`a${i}`) } })) };
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
