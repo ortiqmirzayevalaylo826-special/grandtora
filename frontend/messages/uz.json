@@ -247,7 +247,8 @@
     "translation_required": "Kamida bitta tilda tarjima kerak",
     "duplicate_locale": "Til takrorlandi",
     "admin_cannot_self_delete": "Admin hisobini o'chirib bo'lmaydi",
-    "mail_failed": "Xat yuborib bo'lmadi. Pochta sozlamalarida muammo bor: birozdan keyin qayta urinib ko'ring yoki parol bilan kiring."
+    "mail_failed": "Xat yuborib bo'lmadi. Pochta sozlamalarida muammo bor: birozdan keyin qayta urinib ko'ring yoki parol bilan kiring.",
+    "api_unreachable": "Server hozir javob bermayapti (bepul server uyg'onayotgan bo'lishi mumkin). 1 daqiqadan keyin qayta urinib ko'ring."
   },
   "shell": {
     "overview": "Bosh sahifa",

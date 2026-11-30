@@ -247,7 +247,8 @@
     "translation_required": "At least one translation is required",
     "duplicate_locale": "Duplicate language",
     "admin_cannot_self_delete": "An admin account can't be deleted",
-    "mail_failed": "Could not send the email. Mail is misconfigured: try again later or sign in with your password."
+    "mail_failed": "Could not send the email. Mail is misconfigured: try again later or sign in with your password.",
+    "api_unreachable": "The server isn't responding right now (it may be waking up). Please try again in a minute."
   },
   "shell": {
     "overview": "Home",
